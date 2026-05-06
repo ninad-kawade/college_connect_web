@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search,
   Filter,
-  MoreVertical,
   Edit2,
   Ban,
   CheckCircle,
@@ -32,14 +31,15 @@ export function AdminStudentsPage() {
 
   const users = useQuery({
     queryKey: ['admin-users', search, statusFilter, page],
-    queryFn: () => adminApi.users(`?search=${encodeURIComponent(search)}&status=${statusFilter}&page=${page}`),
+    queryFn: () =>
+      adminApi.users(`?search=${encodeURIComponent(search)}&status=${statusFilter === 'all' ? '' : statusFilter}&page=${page}`),
   })
 
   const branches = useQuery({ queryKey: ['admin-branches'], queryFn: adminApi.branches })
 
   const updateUser = useMutation({
-    mutationFn: ({ userId, data }: { userId: string; data: { branchId?: string; currentYear?: number; status?: string } }) =>
-      adminApi.updateUser(userId, data),
+    mutationFn: ({ userId, data }: { userId: string; data: { branchId: string; currentYear: number } }) =>
+      adminApi.updateUserSection(userId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-users'] })
       setEditModalOpen(false)
@@ -136,8 +136,8 @@ export function AdminStudentsPage() {
                     <td>
                       <div className="student-cell">
                         <div className="student-avatar">
-                          {user.avatar ? (
-                            <img src={user.avatar} alt={user.name} />
+                          {user.profileImage ? (
+                            <img src={user.profileImage} alt={user.name} />
                           ) : (
                             <span>{initials(user.name)}</span>
                           )}
@@ -232,8 +232,8 @@ export function AdminStudentsPage() {
             >
               <div className="student-card-header">
                 <div className="student-avatar">
-                  {user.avatar ? (
-                    <img src={user.avatar} alt={user.name} />
+                  {user.profileImage ? (
+                    <img src={user.profileImage} alt={user.name} />
                   ) : (
                     <span>{initials(user.name)}</span>
                   )}
@@ -315,7 +315,7 @@ function EditModal({
   user: User
   branches: Branch[]
   onClose: () => void
-  onSave: (data: { branchId?: string; currentYear?: number }) => void
+  onSave: (data: { branchId: string; currentYear: number }) => void
   isSaving: boolean
 }) {
   const [branchId, setBranchId] = useState(user.branch?._id || '')

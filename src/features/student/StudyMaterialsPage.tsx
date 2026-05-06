@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { FileText, Image as ImageIcon, Presentation, Search, Upload, Download, ThumbsUp, X } from 'lucide-react'
@@ -123,6 +123,7 @@ function FilterBar({
 function UploadModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [form, setForm] = useState({
     title: '',
     subject: '',
@@ -176,7 +177,7 @@ function UploadModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="modal-overlay"
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
             onClick={onClose}
           />
           <motion.div
@@ -184,42 +185,51 @@ function UploadModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="upload-modal"
+            className="fixed inset-4 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-lg z-50 max-h-[95vh] sm:max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-[rgba(8,11,22,0.95)] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
           >
-            <div className="modal-header">
-              <h2>Upload Note</h2>
-              <button onClick={onClose} className="close-btn">
-                <X size={20} />
+            {/* Modal Header */}
+            <div className="sticky top-0 z-10 border-b border-white/5 bg-[rgba(8,11,22,0.98)] px-4 sm:px-5 py-3 flex items-center justify-between">
+              <h2 className="text-base sm:text-lg font-bold text-[var(--text)]">Upload Note</h2>
+              <button
+                onClick={onClose}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-[var(--text2)] transition hover:bg-white/5 hover:text-[var(--text)]"
+                title="Close"
+              >
+                <X size={18} />
               </button>
             </div>
 
+            {/* Modal Content */}
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 upload.mutate()
               }}
-              className="upload-form"
+              className="px-4 sm:px-5 py-4 space-y-4"
             >
-              <div className="form-group">
-                <label>Title</label>
+              {/* Title Input */}
+              <div>
+                <label className="block text-xs font-semibold text-[var(--text)] mb-1.5 uppercase tracking-wider">Title *</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g., DBMS Normalization Notes"
+                  placeholder="e.g., DBMS Notes"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="form-input"
+                  className="w-full rounded-lg border border-white/10 bg-[rgba(20,24,40,0.6)] px-3 py-2 text-sm text-[var(--text)] placeholder-[var(--text3)] outline-none transition focus:border-[rgba(99,102,241,0.5)] focus:bg-[rgba(20,24,40,0.9)]"
                 />
               </div>
 
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Subject</label>
+              {/* Subject & Semester Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text)] mb-1.5 uppercase tracking-wider">Subject *</label>
                   <select
                     required
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                    className="form-input"
+                    className="w-full rounded-lg border border-white/10 bg-[rgba(20,24,40,0.6)] px-3 py-2 text-sm text-[var(--text)] outline-none transition focus:border-[rgba(99,102,241,0.5)] focus:bg-[rgba(20,24,40,0.9)]"
                   >
                     <option value="">Select Subject</option>
                     {SUBJECTS.filter((s) => s !== 'All').map((s) => (
@@ -230,12 +240,12 @@ function UploadModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                   </select>
                 </div>
 
-                <div className="form-group">
-                  <label>Semester</label>
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text)] mb-1.5 uppercase tracking-wider">Semester</label>
                   <select
                     value={form.semester}
                     onChange={(e) => setForm({ ...form, semester: e.target.value })}
-                    className="form-input"
+                    className="w-full rounded-lg border border-white/10 bg-[rgba(20,24,40,0.6)] px-3 py-2 text-sm text-[var(--text)] outline-none transition focus:border-[rgba(99,102,241,0.5)] focus:bg-[rgba(20,24,40,0.9)]"
                   >
                     <option value="">Select</option>
                     <option value="1">1st</option>
@@ -250,118 +260,144 @@ function UploadModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                 </div>
               </div>
 
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Branch</label>
+              {/* Branch & Year Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text)] mb-1.5 uppercase tracking-wider">Branch</label>
                   <input
                     type="text"
                     disabled
                     value={user?.branch?.name || ''}
-                    className="form-input disabled"
+                    className="w-full rounded-lg border border-white/10 bg-[rgba(20,24,40,0.3)] px-3 py-2 text-sm text-[var(--text3)] cursor-not-allowed"
                   />
                 </div>
 
-                <div className="form-group">
-                  <label>Year</label>
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text)] mb-1.5 uppercase tracking-wider">Year</label>
                   <input
                     type="text"
                     disabled
                     value={`${user?.currentYear || ''}${user?.currentYear ? (user.currentYear === 1 ? 'st' : user.currentYear === 2 ? 'nd' : user.currentYear === 3 ? 'rd' : 'th') : ''} Year`}
-                    className="form-input disabled"
+                    className="w-full rounded-lg border border-white/10 bg-[rgba(20,24,40,0.3)] px-3 py-2 text-sm text-[var(--text3)] cursor-not-allowed"
                   />
                 </div>
               </div>
 
-              <div className="form-group">
-                <label>Description (optional)</label>
+              {/* Description */}
+              <div>
+                <label className="block text-xs font-semibold text-[var(--text)] mb-1.5 uppercase tracking-wider">Description (optional)</label>
                 <textarea
-                  placeholder="Add a brief description..."
+                  placeholder="Brief description..."
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="form-textarea"
-                  rows={3}
+                  className="w-full rounded-lg border border-white/10 bg-[rgba(20,24,40,0.6)] px-3 py-2 text-sm text-[var(--text)] placeholder-[var(--text3)] outline-none transition focus:border-[rgba(99,102,241,0.5)] focus:bg-[rgba(20,24,40,0.9)] resize-none"
+                  rows={2}
                 />
               </div>
 
-              <div
-                className={`file-dropzone ${isDragging ? 'dragging' : ''} ${file ? 'has-file' : ''}`}
-                onDrop={handleDrop}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-              >
-                {file ? (
-                  <div className="file-preview">
-                    {getFileIcon(file.name).Icon && (
+              {/* File Upload Dropzone */}
+              <div>
+                <label className="block text-xs font-semibold text-[var(--text)] mb-1.5 uppercase tracking-wider">File *</label>
+                <div
+                  className={`relative rounded-lg border-2 border-dashed transition cursor-pointer p-3 sm:p-4 text-center ${
+                    isDragging
+                      ? 'border-[var(--brand)] bg-[rgba(99,102,241,0.15)]'
+                      : file
+                        ? 'border-[rgba(99,102,241,0.3)] bg-[rgba(99,102,241,0.08)]'
+                        : 'border-white/10 bg-[rgba(20,24,40,0.3)] hover:bg-[rgba(20,24,40,0.5)] hover:border-white/20'
+                  }`}
+                  onDrop={handleDrop}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onClick={() => !file && fileInputRef.current?.click()}
+                >
+                  {file ? (
+                    <div className="flex flex-col items-center gap-2">
                       <div
-                        className="preview-icon"
+                        className="flex h-10 w-10 items-center justify-center rounded-lg"
                         style={{ background: getFileIcon(file.name).bg }}
                       >
                         {(() => {
                           const { Icon, color } = getFileIcon(file.name)
-                          return <Icon size={32} style={{ color }} />
+                          return <Icon size={20} style={{ color }} />
                         })()}
                       </div>
-                    )}
-                    <p className="file-name">{file.name}</p>
-                    <p className="file-size">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
-                    <button
-                      type="button"
-                      className="change-file-btn"
-                      onClick={() => setFile(null)}
-                    >
-                      Change file
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <Upload size={40} style={{ color: '#4d5580' }} />
-                    <p className="dropzone-text">
-                      <span>Drag & drop</span> your file here, or{' '}
-                      <label className="browse-link">
-                        browse
-                        <input
-                          type="file"
-                          hidden
-                          onChange={(e) => setFile(e.target.files?.[0] || null)}
-                        />
-                      </label>
-                    </p>
-                    <p className="dropzone-hint">Supports PDF, PPT, DOC, Images</p>
-                  </>
-                )}
+                      <div className="text-left">
+                        <p className="text-xs font-medium text-[var(--text)] break-words">{file.name}</p>
+                        <p className="text-xs text-[var(--text3)]">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="text-xs font-medium text-[var(--brand)] transition hover:text-[#5b5fde]"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setFile(null)
+                        }}
+                      >
+                        Change file
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-1.5">
+                      <Upload size={24} className="text-[var(--text3)]" />
+                      <div>
+                        <p className="text-xs font-medium text-[var(--text)]">
+                          <span className="text-[var(--brand)]">Click</span> or drag & drop
+                        </p>
+                        <p className="text-xs text-[var(--text3)]">PDF, PPT, DOC, Images</p>
+                      </div>
+                    </div>
+                  )}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    onChange={(e) => setFile(e.target.files?.[0] || null)}
+                    className="hidden"
+                    accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.webp"
+                  />
+                </div>
               </div>
 
-              <div className="modal-actions">
-                <button type="button" onClick={onClose} className="btn-cancel">
+              {/* Error Message */}
+              {upload.isError && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="rounded-lg bg-red-500/15 border border-red-500/30 px-3 py-2"
+                >
+                  <p className="text-xs text-red-400">Upload failed. Please try again.</p>
+                </motion.div>
+              )}
+
+              {/* Action Buttons */}
+              <div className="flex flex-col-reverse sm:flex-row gap-2 pt-3 border-t border-white/5">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex-1 rounded-lg border border-white/10 bg-transparent px-3 py-2 text-xs font-semibold text-[var(--text)] transition hover:bg-white/5"
+                >
                   Cancel
                 </button>
                 <motion.button
                   type="submit"
-                  className="btn-upload"
+                  className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-semibold text-white transition disabled:opacity-50 disabled:cursor-not-allowed hover:enabled:bg-[#5b5fde]"
                   disabled={upload.isPending || !file}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  whileHover={{ enabled: { scale: 1.02 } }}
+                  whileTap={{ enabled: { scale: 0.98 } }}
                 >
                   {upload.isPending ? (
-                    <span className="loading-spinner" />
+                    <>
+                      <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                      <span>Uploading...</span>
+                    </>
                   ) : (
                     <>
-                      <Upload size={18} />
-                      Upload Note
+                      <Upload size={14} />
+                      <span>Upload</span>
                     </>
                   )}
                 </motion.button>
               </div>
-
-              {upload.isError && (
-                <motion.p
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="error-message"
-                >
-                  Upload failed. Please try again.
-                </motion.p>
-              )}
             </form>
           </motion.div>
         </>

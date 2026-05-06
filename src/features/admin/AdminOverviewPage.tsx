@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom'
 import { adminApi } from '../../api/endpoints'
 import { timeAgo, initials } from '../../lib/format'
 import type { User, Announcement } from '../../types'
+import type { Variants } from 'framer-motion'
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -28,14 +29,14 @@ const containerVariants = {
   },
 }
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
       duration: 0.4,
-      ease: [0.25, 0.46, 0.45, 0.94],
+      ease: 'easeOut',
     },
   },
 }
@@ -114,7 +115,11 @@ export function AdminOverviewPage() {
         <StatCard
           icon={Activity}
           label="Platform Activity"
-          value={overview.data?.activityCount ?? 0}
+          value={
+            (overview.data?.activity.materials ?? 0) +
+            (overview.data?.activity.questions ?? 0) +
+            (overview.data?.activity.messages ?? 0)
+          }
           trend="Last 24 hours"
           color="#ec4899"
           loading={isLoading}
@@ -331,8 +336,8 @@ function SignupItem({ user, index }: { user: User; index: number }) {
       className="signup-item"
     >
       <div className="signup-avatar">
-        {user.avatar ? (
-          <img src={user.avatar} alt={user.name} className="signup-avatar-img" />
+        {user.profileImage ? (
+          <img src={user.profileImage} alt={user.name} className="signup-avatar-img" />
         ) : (
           <span>{initials(user.name)}</span>
         )}

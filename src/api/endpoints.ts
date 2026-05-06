@@ -64,7 +64,7 @@ export const studentApi = {
 }
 
 export const announcementsApi = {
-  list: () => apiFetch<Announcement[]>('/announcements'),
+  list: (params = '') => apiFetch<Announcement[]>(`/announcements${params}`),
   create: (body: Partial<Announcement> & { branchId?: string }) =>
     apiFetch<Announcement>('/announcements', { method: 'POST', body: JSON.stringify(body) }),
   update: (id: string, body: Partial<Announcement> & { branchId?: string }) =>
@@ -114,6 +114,8 @@ export const adminApi = {
   users: (params = '') => apiFetch<User[]>(`/admin/users${params}`),
   updateUserSection: (userId: string, body: { branchId: string; currentYear: number }) =>
     apiFetch<User>(`/admin/users/${userId}/section`, { method: 'PUT', body: JSON.stringify(body) }),
+  updateUserStatus: (userId: string, status: string) =>
+    apiFetch<User>(`/admin/users/${userId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   branches: () => apiFetch<Branch[]>('/admin/branches'),
   createBranch: (body: { name: string; code: string; totalYears: number }) =>
     apiFetch<Branch>('/admin/branches', { method: 'POST', body: JSON.stringify(body) }),

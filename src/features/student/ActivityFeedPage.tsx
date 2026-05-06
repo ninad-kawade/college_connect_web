@@ -23,7 +23,7 @@ export function ActivityFeedPage() {
   const branchId = user?.branch?._id || ''
   const year = user?.currentYear || 0
 
-  const announcements = useQuery({ queryKey: ['feed-announcements'], queryFn: announcementsApi.list })
+  const announcements = useQuery({ queryKey: ['feed-announcements'], queryFn: () => announcementsApi.list() })
   const chatMessages = useQuery({
     queryKey: ['feed-chat-preview', branchId, year],
     queryFn: () => chatApi.messages(branchId, year),

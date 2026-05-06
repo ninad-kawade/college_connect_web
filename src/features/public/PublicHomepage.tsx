@@ -1190,7 +1190,7 @@ export default function PublicHomepage({
         />
       </div>
 
-      <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[rgba(8,11,22,0.8)] backdrop-blur-2xl">
+      <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[rgba(8,11,22,0.8)] backdrop-blur-2xl lg:fixed lg:left-0 lg:right-0">
         <div className="mx-auto flex min-h-20 w-full max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:h-20 lg:flex-nowrap lg:gap-6 lg:px-8 lg:py-0">
           <button
             type="button"
@@ -1307,7 +1307,7 @@ export default function PublicHomepage({
         </div>
       </header>
 
-      <main>
+      <main className="lg:pt-20">
         <section
           id="home"
           ref={heroRef}

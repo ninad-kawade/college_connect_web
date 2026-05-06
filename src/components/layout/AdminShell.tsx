@@ -75,12 +75,12 @@ export function AdminShell() {
         ['--border' as string]: '#1e2438',
       }}
     >
-      <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_34%),linear-gradient(180deg,var(--bg),#0a0f1b_45%,var(--bg))]">
+      <div className="relative min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_34%),linear-gradient(180deg,var(--bg),#0a0f1b_45%,var(--bg))]">
         <div className="pointer-events-none absolute inset-0 opacity-70" style={{ backgroundImage: 'linear-gradient(rgba(129,140,248,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,248,0.04) 1px, transparent 1px)', backgroundSize: '40px 40px', maskImage: 'linear-gradient(180deg, rgba(0,0,0,0.95), rgba(0,0,0,0.38) 70%, transparent)' }} />
 
         <div className="relative mx-auto flex min-h-screen max-w-[1600px]">
           {/* Desktop Sidebar */}
-          <aside className="hidden w-[260px] shrink-0 border-r border-[var(--border)] bg-[linear-gradient(180deg,rgba(14,17,32,0.98),rgba(20,24,40,0.96))] px-4 py-5 lg:flex lg:flex-col">
+          <aside className="hidden w-[260px] shrink-0 border-r border-[var(--border)] bg-[linear-gradient(180deg,rgba(14,17,32,0.98),rgba(20,24,40,0.96))] px-4 py-5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:self-start lg:overflow-y-auto">
             {/* Logo */}
             <div className="mb-8 flex items-center gap-3 px-2">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--brand),#4f46e5)] text-sm font-black text-white shadow-[0_16px_32px_rgba(79,70,229,0.35)]">

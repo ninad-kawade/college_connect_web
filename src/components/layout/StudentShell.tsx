@@ -9,7 +9,7 @@ import {
   Trophy,
   UserRound,
 } from 'lucide-react'
-import { type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { initials, sectionLabel } from '../../lib/format'
@@ -46,11 +46,17 @@ export function StudentShell() {
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const clearAuth = useAuthStore((state) => state.clearAuth)
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
   const title = titles[location.pathname] || 'College Connect'
 
-  const handleLogout = () => {
+  const handleLogoutConfirm = () => {
     clearAuth()
+    setShowLogoutConfirm(false)
     navigate('/login', { replace: true })
+  }
+
+  const handleLogoutClick = () => {
+    setShowLogoutConfirm(true)
   }
 
   return (
@@ -69,11 +75,11 @@ export function StudentShell() {
         ['--border' as string]: '#1e2438',
       }}
     >
-      <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_34%),linear-gradient(180deg,var(--bg),#0a0f1b_45%,var(--bg))]">
+      <div className="relative min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_34%),linear-gradient(180deg,var(--bg),#0a0f1b_45%,var(--bg))]">
         <div className="pointer-events-none absolute inset-0 opacity-70" style={{ backgroundImage: 'linear-gradient(rgba(129,140,248,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,248,0.04) 1px, transparent 1px)', backgroundSize: '40px 40px', maskImage: 'linear-gradient(180deg, rgba(0,0,0,0.95), rgba(0,0,0,0.38) 70%, transparent)' }} />
 
-        <div className="relative mx-auto flex min-h-screen max-w-[1540px]">
-          <aside className="hidden w-[240px] shrink-0 border-r border-[var(--border)] bg-[linear-gradient(180deg,rgba(14,17,32,0.98),rgba(20,24,40,0.96))] px-4 py-5 lg:flex lg:flex-col">
+        <div className="relative mx-auto flex min-h-screen max-w-[1540px] lg:h-screen lg:overflow-hidden">
+          <aside className="hidden w-[240px] shrink-0 border-r border-[var(--border)] bg-[linear-gradient(180deg,rgba(14,17,32,0.98),rgba(20,24,40,0.96))] px-4 py-5 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto">
             <div className="mb-8 flex items-center gap-3 px-2">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--brand),#4f46e5)] text-sm font-black text-white shadow-[0_16px_32px_rgba(79,70,229,0.35)]">
                 CC
@@ -105,18 +111,11 @@ export function StudentShell() {
                   <div className="truncate text-sm font-semibold text-[var(--text)]">{user?.name || 'Student'}</div>
                   <div className="truncate text-xs text-[var(--text3)]">{user?.email || 'student@collegeconnect.app'}</div>
                 </div>
-                <button
-                  onClick={handleLogout}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[rgba(239,68,68,0.15)] text-red-400 transition hover:bg-[rgba(239,68,68,0.25)]"
-                  title="Logout"
-                >
-                  <LogOut size={16} />
-                </button>
               </div>
             </div>
           </aside>
 
-          <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+          <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:h-screen">
             <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[rgba(8,11,22,0.82)] backdrop-blur-2xl">
               <div className="hidden items-center gap-5 px-6 py-4 lg:grid lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)_auto] xl:px-8">
                 <div className="min-w-0">
@@ -141,7 +140,7 @@ export function StudentShell() {
                     {initials(user?.name)}
                   </div>
                   <button
-                    onClick={handleLogout}
+                    onClick={handleLogoutClick}
                     className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-[rgba(239,68,68,0.15)] text-red-400 transition hover:bg-[rgba(239,68,68,0.25)]"
                     title="Logout"
                   >
@@ -164,7 +163,7 @@ export function StudentShell() {
               </div>
             </header>
 
-            <main className="min-h-0 flex-1 px-4 pb-24 pt-4 sm:px-5 sm:pt-5 lg:px-6 lg:pb-6 xl:px-8">
+            <main className="min-h-0 flex-1 px-4 pb-24 pt-4 sm:px-5 sm:pt-5 lg:overflow-y-auto lg:px-6 lg:pb-6 xl:px-8">
               <div className="mx-auto w-full max-w-[1220px]">
                 <Outlet />
               </div>
@@ -179,6 +178,30 @@ export function StudentShell() {
             ))}
           </div>
         </nav>
+
+        {/* Logout Confirmation Modal */}
+        {showLogoutConfirm && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+            <div className="rounded-2xl border border-white/10 bg-[var(--bg3)] p-6 shadow-[0_20px_40px_rgba(0,0,0,0.4)] max-w-sm">
+              <h3 className="text-lg font-semibold text-[var(--text)]">Confirm Logout</h3>
+              <p className="mt-2 text-sm text-[var(--text2)]">Are you sure you want to logout? You'll need to login again to access your account.</p>
+              <div className="mt-6 flex gap-3">
+                <button
+                  onClick={() => setShowLogoutConfirm(false)}
+                  className="flex-1 rounded-xl border border-white/10 bg-[var(--bg4)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:bg-[var(--bg3)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleLogoutConfirm}
+                  className="flex-1 rounded-xl bg-red-500/20 px-4 py-2.5 text-sm font-semibold text-red-400 transition hover:bg-red-500/30"
+                >
+                  Logout
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

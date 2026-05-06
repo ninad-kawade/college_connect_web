@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { X } from 'lucide-react'
 
 import { authApi, publicApi } from '../../api/endpoints'
 import { useToast } from '../../hooks/use-toast'
@@ -86,13 +87,19 @@ function AuthPanel({ mode, onClose }: { mode: Exclude<AuthMode, null>; onClose: 
           mutation.mutate()
         }}
       >
-        <div className="row" style={{ justifyContent: 'space-between' }}>
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <h2 style={{ margin: 0 }}>{mode === 'signup' ? 'Create account' : mode === 'admin' ? 'Admin login' : 'Student login'}</h2>
             <p className="muted">Use your campus identity to enter College Connect.</p>
           </div>
-          <button className="btn btn-ghost" onClick={onClose} type="button">
-            Close
+          <button 
+            className="btn btn-ghost" 
+            onClick={onClose} 
+            type="button"
+            style={{ padding: '0.25rem', minWidth: 'auto', minHeight: 'auto' }}
+            aria-label="Close"
+          >
+            <X size={24} />
           </button>
         </div>
 

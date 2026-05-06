@@ -8,12 +8,17 @@ type ApiOptions = RequestInit & {
 }
 
 export class ApiError extends Error {
+  status: number
+  data?: unknown
+
   constructor(
     message: string,
-    public status: number,
-    public data?: unknown
+    status: number,
+    data?: unknown
   ) {
     super(message)
+    this.status = status
+    this.data = data
     this.name = 'ApiError'
   }
 }
