@@ -115,10 +115,10 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex h-full min-h-0 gap-4 lg:gap-6">
+    <div className="flex h-screen w-screen gap-4 lg:gap-6 overflow-hidden">
       {/* Main Chat Area */}
       <section className="flex flex-1 flex-col min-h-0 min-w-0 rounded-xl border border-white/5 bg-[linear-gradient(135deg,rgba(8,11,22,0.95),rgba(14,17,32,0.95))] shadow-xl overflow-hidden">
-        {/* Messages Container */}
+        {/* Messages Container - ONLY THIS SCROLLS */}
         <div
           ref={messagesContainerRef}
           className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-4 scroll-smooth [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[rgba(99,102,241,0.3)] [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[rgba(99,102,241,0.5)]"

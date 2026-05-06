@@ -11,6 +11,11 @@ import {
   MessageCircle,
   Award,
   Clock,
+  Briefcase,
+  Code2,
+  Trophy,
+  Github,
+  ExternalLink,
 } from 'lucide-react'
 
 import { studentApi, materialsApi, questionsApi } from '../../api/endpoints'
@@ -18,12 +23,14 @@ import { assetUrl, timeAgo } from '../../lib/format'
 import { useAuthStore } from '../../stores/authStore'
 import type { User, Material, Question } from '../../types'
 
-type TabType = 'activity' | 'notes' | 'answers'
+type TabType = 'overview' | 'projects' | 'skills' | 'activity' | 'achievements'
 
 const TABS: { value: TabType; label: string; icon: typeof Clock }[] = [
+  { value: 'overview', label: 'Overview', icon: Target },
+  { value: 'projects', label: 'Projects', icon: Briefcase },
+  { value: 'skills', label: 'Skills', icon: Code2 },
   { value: 'activity', label: 'Activity', icon: Clock },
-  { value: 'notes', label: 'Notes', icon: FileText },
-  { value: 'answers', label: 'Answers', icon: MessageCircle },
+  { value: 'achievements', label: 'Achievements', icon: Trophy },
 ]
 
 function getInitials(name: string) {
@@ -245,17 +252,227 @@ function ActivityItem({
   )
 }
 
-function ActivityTab() {
-  const user = useAuthStore((state) => state.user)
+// Overview Section
+function OverviewSection({ user }: { user: User }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className="overview-section"
+    >
+      <div className="overview-grid">
+        <div className="overview-card">
+          <h3 className="overview-title">Academic Info</h3>
+          <div className="overview-content">
+            <div className="overview-item">
+              <span className="overview-label">Branch</span>
+              <span className="overview-value">{user?.branch?.code || 'N/A'}</span>
+            </div>
+            <div className="overview-item">
+              <span className="overview-label">Year</span>
+              <span className="overview-value">{user?.currentYear || 'N/A'}</span>
+            </div>
+            <div className="overview-item">
+              <span className="overview-label">Email</span>
+              <span className="overview-value" style={{ fontSize: '0.9rem' }}>
+                {user?.email}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="overview-card">
+          <h3 className="overview-title">Contributions</h3>
+          <div className="overview-content">
+            <div className="overview-item">
+              <span className="overview-label">Notes Shared</span>
+              <span className="overview-value">{user?.notesSharedCount || 0}</span>
+            </div>
+            <div className="overview-item">
+              <span className="overview-label">Doubts Solved</span>
+              <span className="overview-value">{user?.doubtsSolvedCount || 0}</span>
+            </div>
+            <div className="overview-item">
+              <span className="overview-label">Upvotes</span>
+              <span className="overview-value">{user?.upvotesReceivedCount || 0}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="overview-card">
+          <h3 className="overview-title">Reputation</h3>
+          <div className="overview-content">
+            <div className="reputation-big" style={{ textAlign: 'center', padding: '1rem 0' }}>
+              <div className="reputation-icon-big" style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>
+                <Trophy size={40} style={{ color: '#f59e0b' }} />
+              </div>
+              <p style={{ margin: 0, fontSize: '2.5rem', fontWeight: 800, color: '#f59e0b' }}>
+                {user?.reputationPoints || 0}
+              </p>
+              <p style={{ margin: '0.5rem 0 0', color: 'var(--muted)', fontSize: '0.85rem' }}>
+                Reputation Points
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+// Projects Section
+function ProjectsSection() {
+  const projects = [
+    {
+      title: 'College Connect Platform',
+      description: 'A collaborative platform for students to share notes and resolve doubts.',
+      tech: ['React', 'Node.js', 'MongoDB'],
+      github: 'https://github.com',
+      demo: 'https://example.com',
+    },
+  ]
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className="projects-section"
+    >
+      {projects.length === 0 ? (
+        <div className="tab-empty">
+          <Briefcase size={48} style={{ color: '#4d5580' }} />
+          <h3>No projects yet</h3>
+          <p>Share your projects to showcase your skills!</p>
+        </div>
+      ) : (
+        <div className="projects-grid">
+          {projects.map((project, idx) => (
+            <motion.div
+              key={idx}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.1 }}
+              className="project-card"
+            >
+              <div className="project-header">
+                <Briefcase size={24} style={{ color: '#6366f1' }} />
+              </div>
+              <h3 className="project-title">{project.title}</h3>
+              <p className="project-description">{project.description}</p>
+              <div className="project-tech">
+                {project.tech.map((t) => (
+                  <span key={t} className="tech-tag">
+                    {t}
+                  </span>
+                ))}
+              </div>
+              <div className="project-actions">
+                {project.github && (
+                  <motion.a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-project"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Github size={16} />
+                    Code
+                  </motion.a>
+                )}
+                {project.demo && (
+                  <motion.a
+                    href={project.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-project btn-project-demo"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <ExternalLink size={16} />
+                    Demo
+                  </motion.a>
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+    </motion.div>
+  )
+}
+
+// Skills Section
+function SkillsSection() {
+  const skills = [
+    { name: 'React', level: 'Advanced' },
+    { name: 'Node.js', level: 'Advanced' },
+    { name: 'TypeScript', level: 'Intermediate' },
+    { name: 'MongoDB', level: 'Intermediate' },
+    { name: 'Tailwind CSS', level: 'Advanced' },
+    { name: 'Git', level: 'Advanced' },
+  ]
+
+  const getLevelPercentage = (level: string) => {
+    return level === 'Advanced' ? 90 : level === 'Intermediate' ? 70 : 50
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className="skills-section"
+    >
+      {skills.length === 0 ? (
+        <div className="tab-empty">
+          <Code2 size={48} style={{ color: '#4d5580' }} />
+          <h3>No skills added yet</h3>
+          <p>Add your skills to showcase your expertise!</p>
+        </div>
+      ) : (
+        <div className="skills-grid">
+          {skills.map((skill, idx) => (
+            <motion.div
+              key={idx}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.05 }}
+              className="skill-item"
+            >
+              <div className="skill-header">
+                <span className="skill-name">{skill.name}</span>
+                <span className="skill-level">{skill.level}</span>
+              </div>
+              <div className="skill-bar">
+                <motion.div
+                  className="skill-progress"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${getLevelPercentage(skill.level)}%` }}
+                  transition={{ duration: 0.8, ease: 'easeOut' }}
+                />
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+    </motion.div>
+  )
+}
+
+// Activity Feed
+function ActivityFeed({ user }: { user: User }) {
   const materials = useQuery({
     queryKey: ['my-materials'],
     queryFn: () => materialsApi.list({}),
-    select: (data) => data.filter((m: Material) => m.uploadedBy?.email === user?.email).slice(0, 5),
+    select: (data) => data.filter((m: Material) => m.uploadedBy?.email === user?.email).slice(0, 10),
   })
   const questions = useQuery({
     queryKey: ['my-questions'],
     queryFn: () => questionsApi.list({}),
-    select: (data) => data.filter((q: Question) => q.askedBy?.email === user?.email).slice(0, 5),
+    select: (data) => data.filter((q: Question) => q.askedBy?.email === user?.email).slice(0, 10),
   })
 
   const activities = [
@@ -275,93 +492,121 @@ function ActivityTab() {
     })),
   ].sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
 
-  if (activities.length === 0) {
-    return (
-      <div className="tab-empty">
-        <Clock size={48} style={{ color: '#4d5580' }} />
-        <h3>No activity yet</h3>
-        <p>Start contributing to see your activity here!</p>
-      </div>
-    )
-  }
-
   return (
-    <div className="activity-list">
-      {activities.map((activity, index) => (
-        <ActivityItem key={index} {...activity} />
-      ))}
-    </div>
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className="activity-section"
+    >
+      {activities.length === 0 ? (
+        <div className="tab-empty">
+          <Clock size={48} style={{ color: '#4d5580' }} />
+          <h3>No activity yet</h3>
+          <p>Start contributing to see your activity here!</p>
+        </div>
+      ) : (
+        <div className="activity-list">
+          {activities.map((activity, index) => (
+            <ActivityItem key={index} {...activity} />
+          ))}
+        </div>
+      )}
+    </motion.div>
   )
 }
 
-function NotesTab() {
-  const user = useAuthStore((state) => state.user)
-  const materials = useQuery({
-    queryKey: ['my-materials'],
-    queryFn: () => materialsApi.list({}),
-    select: (data) => data.filter((m: Material) => m.uploadedBy?.email === user?.email),
-  })
-
-  if (materials.data?.length === 0) {
-    return (
-      <div className="tab-empty">
-        <FileText size={48} style={{ color: '#4d5580' }} />
-        <h3>No notes yet</h3>
-        <p>Upload your first study material!</p>
-      </div>
-    )
-  }
+// Achievements Section
+function AchievementsSection() {
+  const achievements = [
+    {
+      title: 'Problem Solver',
+      description: 'Solved 50 questions on the platform',
+      icon: Target,
+      date: 'Feb 2024',
+    },
+    {
+      title: 'Knowledge Sharer',
+      description: 'Uploaded 20 study materials',
+      icon: FileText,
+      date: 'Jan 2024',
+    },
+    {
+      title: 'Community Hero',
+      description: 'Received 100 upvotes',
+      icon: Award,
+      date: 'Dec 2023',
+    },
+  ]
 
   return (
-    <div className="notes-grid">
-      {materials.data?.map((material: Material, index: number) => (
-        <motion.div
-          key={material._id}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.1 }}
-          className="profile-note-card"
-        >
-          <div className="note-icon">
-            <FileText size={24} style={{ color: '#6366f1' }} />
-          </div>
-          <h4 className="note-title">{material.title}</h4>
-          <p className="note-subject">{material.subject}</p>
-          <p className="note-date">{timeAgo(material.createdAt)}</p>
-        </motion.div>
-      ))}
-    </div>
-  )
-}
-
-function AnswersTab() {
-  return (
-    <div className="tab-empty">
-      <MessageCircle size={48} style={{ color: '#4d5580' }} />
-      <h3>Coming Soon</h3>
-      <p>Your answers will appear here.</p>
-    </div>
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className="achievements-section"
+    >
+      {achievements.length === 0 ? (
+        <div className="tab-empty">
+          <Trophy size={48} style={{ color: '#4d5580' }} />
+          <h3>No achievements yet</h3>
+          <p>Keep contributing to earn achievements!</p>
+        </div>
+      ) : (
+        <div className="achievements-grid">
+          {achievements.map((achievement, idx) => {
+            const Icon = achievement.icon
+            return (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: idx * 0.1 }}
+                className="achievement-card"
+              >
+                <div className="achievement-icon">
+                  <Icon size={32} style={{ color: '#f59e0b' }} />
+                </div>
+                <h4 className="achievement-title">{achievement.title}</h4>
+                <p className="achievement-description">{achievement.description}</p>
+                <p className="achievement-date">{achievement.date}</p>
+              </motion.div>
+            )
+          })}
+        </div>
+      )}
+    </motion.div>
   )
 }
 
 function ProfileTabs({ activeTab, onTabChange }: { activeTab: TabType; onTabChange: (tab: TabType) => void }) {
   return (
-    <div className="profile-tabs">
-      {TABS.map((tab) => {
-        const Icon = tab.icon
-        return (
-          <motion.button
-            key={tab.value}
-            onClick={() => onTabChange(tab.value)}
-            className={`profile-tab ${activeTab === tab.value ? 'active' : ''}`}
-            whileHover={{ y: -2 }}
-            whileTap={{ y: 0 }}
-          >
-            <Icon size={18} />
-            {tab.label}
-          </motion.button>
-        )
-      })}
+    <div className="profile-tabs-container">
+      <div className="profile-tabs">
+        {TABS.map((tab) => {
+          const Icon = tab.icon
+          return (
+            <motion.button
+              key={tab.value}
+              onClick={() => onTabChange(tab.value)}
+              className={`profile-tab ${activeTab === tab.value ? 'active' : ''}`}
+              whileHover={{ y: -3 }}
+              whileTap={{ y: 0 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            >
+              <Icon size={18} />
+              <span>{tab.label}</span>
+              {activeTab === tab.value && (
+                <motion.div
+                  className="tab-indicator"
+                  layoutId="tab-indicator"
+                  transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                />
+              )}
+            </motion.button>
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -371,7 +616,7 @@ export function ProfilePage() {
   const storeUser = useAuthStore((state) => state.user)
   const setUser = useAuthStore((state) => state.setUser)
   const [isEditing, setIsEditing] = useState(false)
-  const [activeTab, setActiveTab] = useState<TabType>('activity')
+  const [activeTab, setActiveTab] = useState<TabType>('overview')
 
   const profile = useQuery({ queryKey: ['profile'], queryFn: studentApi.profile })
   const user = profile.data || storeUser
@@ -433,12 +678,14 @@ export function ProfilePage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.3 }}
           className="profile-tab-content"
         >
-          {activeTab === 'activity' && <ActivityTab />}
-          {activeTab === 'notes' && <NotesTab />}
-          {activeTab === 'answers' && <AnswersTab />}
+          {activeTab === 'overview' && <OverviewSection user={user} />}
+          {activeTab === 'projects' && <ProjectsSection />}
+          {activeTab === 'skills' && <SkillsSection />}
+          {activeTab === 'activity' && <ActivityFeed user={user} />}
+          {activeTab === 'achievements' && <AchievementsSection />}
         </motion.div>
       </AnimatePresence>
     </div>
